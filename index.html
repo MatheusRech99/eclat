@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de cera e essência — velas aromáticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20261e;
+    --ink-soft:#5a6353;
+    --paper:#e8ebe1;
+    --panel:#fcfcf8;
+    --sage:#798c6c;
+    --amber:#c4842b;
+    --amber-soft:#e8c58a;
+    --wax:#f2ecdd;
+    --line:#cdd4c2;
+    --radius:4px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html{-webkit-text-size-adjust:100%;}
+
+  body{
+    margin:0;
+    padding:clamp(20px,4vw,56px) clamp(16px,4vw,40px) 64px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .wrap{max-width:1000px;margin:0 auto;}
+
+  header{max-width:52ch;margin-bottom:clamp(24px,4vw,40px);}
+
+  h1{
+    font-family:"Instrument Serif",Georgia,"Times New Roman",serif;
+    font-weight:400;
+    font-size:clamp(2.1rem,5.5vw,3.1rem);
+    line-height:1.05;
+    letter-spacing:-.01em;
+    margin:0 0 10px;
+  }
+
+  header p{margin:0;color:var(--ink-soft);max-width:46ch;}
+
+  .board{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    gap:clamp(20px,3vw,36px);
+    align-items:start;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:clamp(20px,3vw,32px);
+  }
+
+  @media (max-width:760px){
+    .board{grid-template-columns:1fr;}
+  }
+
+  /* ---------- formulário ---------- */
+
+  .field{margin-bottom:22px;}
+  .field:last-child{margin-bottom:0;}
+
+  label,.legend{
+    display:block;
+    font-weight:500;
+    font-size:.92rem;
+    margin-bottom:6px;
+  }
+
+  .hint{
+    display:block;
+    font-size:.82rem;
+    color:var(--ink-soft);
+    margin-top:5px;
+    line-height:1.4;
+  }
+
+  input[type="number"],select{
+    width:100%;
+    font:inherit;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink);
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:9px 11px;
+  }
+
+  input[type="number"]:focus-visible,
+  select:focus-visible,
+  input[type="range"]:focus-visible,
+  button:focus-visible,
+  tbody tr:focus-visible{
+    outline:2px solid var(--sage);
+    outline-offset:2px;
+  }
+
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  .load-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .load-value{
+    font-family:"Instrument Serif",Georgia,serif;
+    font-size:1.9rem;
+    line-height:1;
+    color:var(--amber);
+  }
+
+  input[type="range"]{
+    width:100%;
+    margin:10px 0 0;
+    accent-color:var(--amber);
+  }
+
+  .scale{
+    display:flex;
+    justify-content:space-between;
+    font-size:.78rem;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+
+  /* ---------- resultado ---------- */
+
+  .result{
+    display:grid;
+    grid-template-columns:104px minmax(0,1fr);
+    gap:clamp(16px,2.5vw,28px);
+    align-items:center;
+  }
+
+  .jar{width:104px;height:auto;display:block;}
+
+  .jar rect.fill{transition:y .35s ease,height .35s ease;}
+
+  @media (prefers-reduced-motion:reduce){
+    .jar rect.fill{transition:none;}
+  }
+
+  .readout{border-top:1px solid var(--line);}
+
+  .row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid var(--line);
+  }
+
+  .row .name{display:flex;align-items:center;gap:8px;}
+
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .dot.wax{background:var(--wax);border:1px solid var(--line);}
+  .dot.oil{background:var(--amber);}
+
+  .num{
+    font-family:"Instrument Serif",Georgia,serif;
+    font-size:1.75rem;
+    line-height:1.1;
+  }
+
+  .row.total .num{color:var(--sage);}
+  .row.oil-row .num{color:var(--amber);}
+
+  .num small{
+    font-family:"IBM Plex Sans",sans-serif;
+    font-size:.85rem;
+    color:var(--ink-soft);
+    margin-left:2px;
+  }
+
+  .batch{
+    display:none;
+    padding-top:12px;
+    font-size:.88rem;
+    color:var(--ink-soft);
+  }
+
+  .batch strong{color:var(--ink);font-weight:600;}
+
+  .actions{margin-top:16px;}
+
+  button{
+    font:inherit;
+    font-weight:500;
+    color:var(--panel);
+    background:var(--ink);
+    border:1px solid var(--ink);
+    border-radius:var(--radius);
+    padding:9px 16px;
+    cursor:pointer;
+  }
+
+  button:hover{background:#2e362a;}
+
+  /* ---------- tabela ---------- */
+
+  .table-block{margin-top:clamp(28px,4vw,44px);}
+
+  h2{
+    font-family:"Instrument Serif",Georgia,serif;
+    font-weight:400;
+    font-size:1.5rem;
+    margin:0 0 4px;
+  }
+
+  .table-block > p{margin:0 0 14px;color:var(--ink-soft);font-size:.9rem;}
+
+  .scroller{overflow-x:auto;}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    min-width:460px;
+  }
+
+  th,td{
+    text-align:right;
+    padding:11px 14px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+
+  th:first-child,td:first-child{text-align:left;}
+
+  thead th{
+    font-weight:500;
+    font-size:.85rem;
+    color:var(--ink-soft);
+    background:#f3f5ec;
+  }
+
+  tbody tr{cursor:pointer;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover td{background:#f3f5ec;}
+
+  tbody tr[aria-selected="true"] td{
+    background:#fdf3e2;
+    box-shadow:inset 3px 0 0 var(--amber);
+  }
+
+  footer{
+    margin-top:28px;
+    max-width:62ch;
+    font-size:.86rem;
+    color:var(--ink-soft);
+  }
+
+  footer code{
+    font-family:"IBM Plex Sans",sans-serif;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:1px 5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Quanta cera e quanta essência cabem no seu pote</h1>
+    <p>Encha o recipiente vazio com água, pese, e digite esse valor. O resto sai pronto para a balança.</p>
+  </header>
+
+  <section class="board">
+
+    <form id="form" autocomplete="off">
+      <div class="field">
+        <label for="water">Peso da água no recipiente (g)</label>
+        <input type="number" id="water" value="45" min="1" step="0.1" inputmode="decimal">
+        <span class="hint">Pote cheio até onde a cera vai chegar, menos o peso do pote vazio.</span>
+      </div>
+
+      <div class="field duo">
+        <div>
+          <label for="density">Cera</label>
+          <select id="density">
+            <option value="0.90" selected>Soja (0,90)</option>
+            <option value="0.86">Parafina (0,86)</option>
+            <option value="0.95">Abelha (0,95)</option>
+            <option value="0.88">Coco (0,88)</option>
+            <option value="custom">Outra…</option>
+          </select>
+        </div>
+        <div>
+          <label for="count">Nº de velas</label>
+          <input type="number" id="count" value="1" min="1" step="1" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="field" id="customField" hidden>
+        <label for="customDensity">Densidade da cera (g/ml)</label>
+        <input type="number" id="customDensity" value="0.90" min="0.5" max="1.2" step="0.01" inputmode="decimal">
+      </div>
+
+      <div class="field">
+        <div class="load-head">
+          <span class="legend" id="loadLabel">Carga de fragrância</span>
+          <span class="load-value" id="loadValue">10%</span>
+        </div>
+        <input type="range" id="load" min="3" max="15" step="0.5" value="10" aria-labelledby="loadLabel">
+        <div class="scale"><span>3%</span><span>15%</span></div>
+        <span class="hint">Percentual sobre o peso da cera. Acima de 12% a maioria das ceras não segura o óleo.</span>
+      </div>
+    </form>
+
+    <div class="result">
+      <svg class="jar" viewBox="0 0 90 140" role="img" aria-label="Proporção de cera e essência no recipiente">
+        <defs>
+          <clipPath id="inside">
+            <path d="M10 22 h70 v98 a8 8 0 0 1 -8 8 h-54 a8 8 0 0 1 -8 -8 z"/>
+          </clipPath>
+        </defs>
+        <rect id="waxFill" class="fill" x="10" y="22" width="70" height="106" fill="var(--wax)" clip-path="url(#inside)"/>
+        <rect id="oilFill" class="fill" x="10" y="118" width="70" height="10" fill="var(--amber)" clip-path="url(#inside)"/>
+        <path d="M10 22 h70 v98 a8 8 0 0 1 -8 8 h-54 a8 8 0 0 1 -8 -8 z" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+        <line x1="45" y1="10" x2="45" y2="30" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="6" y1="22" x2="84" y2="22" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+
+      <div>
+        <div class="readout">
+          <div class="row total">
+            <span class="name">Peso total da vela</span>
+            <span class="num" id="outTotal">40,5<small>g</small></span>
+          </div>
+          <div class="row">
+            <span class="name"><i class="dot wax"></i>Cera</span>
+            <span class="num" id="outWax">36,8<small>g</small></span>
+          </div>
+          <div class="row oil-row">
+            <span class="name"><i class="dot oil"></i>Essência</span>
+            <span class="num" id="outOil">3,7<small>g</small></span>
+          </div>
+        </div>
+
+        <p class="batch" id="batch"></p>
+
+        <div class="actions">
+          <button type="button" id="copy">Copiar receita</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="table-block">
+    <h2>Mesma vela em outras cargas</h2>
+    <p>Toque em uma linha para usar aquela carga.</p>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Carga</th>
+            <th scope="col">Cera (g)</th>
+            <th scope="col">Essência (g)</th>
+            <th scope="col">Total (g)</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    A conta parte do volume do pote: <code>total = água × densidade</code>, depois
+    <code>cera = total ÷ (1 + carga)</code> e <code>essência = total − cera</code>.
+    Assim uma carga de 10% significa 10 g de óleo para cada 100 g de cera, que é como os
+    fabricantes de essência especificam o limite de absorção.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LOADS = [6, 8, 10, 12, 14];
+
+  var water   = document.getElementById("water");
+  var density = document.getElementById("density");
+  var custom  = document.getElementById("customDensity");
+  var customField = document.getElementById("customField");
+  var count   = document.getElementById("count");
+  var load    = document.getElementById("load");
+
+  var loadValue = document.getElementById("loadValue");
+  var outTotal  = document.getElementById("outTotal");
+  var outWax    = document.getElementById("outWax");
+  var outOil    = document.getElementById("outOil");
+  var batch     = document.getElementById("batch");
+  var tbody     = document.getElementById("tbody");
+  var waxFill   = document.getElementById("waxFill");
+  var oilFill   = document.getElementById("oilFill");
+  var copyBtn   = document.getElementById("copy");
+
+  var JAR_TOP = 22, JAR_H = 106;
+
+  function fmt(n) {
+    return n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+
+  function num(el, fallback) {
+    var v = parseFloat(String(el.value).replace(",", "."));
+    return isFinite(v) && v > 0 ? v : fallback;
+  }
+
+  function split(total, loadPct) {
+    var wax = total / (1 + loadPct / 100);
+    return { wax: wax, oil: total - wax, total: total };
+  }
+
+  function currentDensity() {
+    return density.value === "custom" ? num(custom, 0.9) : parseFloat(density.value);
+  }
+
+  function render() {
+    var total = num(water, 0) * currentDensity();
+    var pct   = parseFloat(load.value);
+    var qty   = Math.max(1, Math.round(num(count, 1)));
+    var r     = split(total, pct);
+
+    loadValue.textContent = fmt(pct).replace(",0", "") + "%";
+    outTotal.innerHTML = fmt(r.total) + "<small>g</small>";
+    outWax.innerHTML   = fmt(r.wax)   + "<small>g</small>";
+    outOil.innerHTML   = fmt(r.oil)   + "<small>g</small>";
+
+    // proporção no desenho do pote
+    var oilRatio = r.total > 0 ? r.oil / r.total : 0;
+    var oilH = Math.max(2, JAR_H * oilRatio);
+    oilFill.setAttribute("y", JAR_TOP + JAR_H - oilH);
+    oilFill.setAttribute("height", oilH);
+    waxFill.setAttribute("y", JAR_TOP);
+    waxFill.setAttribute("height", JAR_H - oilH);
+
+    if (qty > 1) {
+      batch.style.display = "block";
+      batch.innerHTML = "Para " + qty + " velas: <strong>" + fmt(r.wax * qty) +
+        " g</strong> de cera e <strong>" + fmt(r.oil * qty) +
+        " g</strong> de essência (" + fmt(r.total * qty) + " g no total).";
+    } else {
+      batch.style.display = "none";
+    }
+
+    renderTable(total, pct);
+  }
+
+  function renderTable(total, pct) {
+    tbody.innerHTML = "";
+    LOADS.forEach(function (p) {
+      var r = split(total, p);
+      var tr = document.createElement("tr");
+      tr.tabIndex = 0;
+      tr.setAttribute("role", "button");
+      tr.setAttribute("aria-selected", Math.abs(p - pct) < 0.25 ? "true" : "false");
+      tr.innerHTML =
+        "<td>" + p + "%</td>" +
+        "<td>" + fmt(r.wax) + "</td>" +
+        "<td>" + fmt(r.oil) + "</td>" +
+        "<td>" + fmt(r.total) + "</td>";
+      tr.addEventListener("click", function () { load.value = p; render(); });
+      tr.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); load.value = p; render(); }
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  density.addEventListener("change", function () {
+    customField.hidden = density.value !== "custom";
+    render();
+  });
+
+  [water, custom, count, load].forEach(function (el) {
+    el.addEventListener("input", render);
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var total = num(water, 0) * currentDensity();
+    var qty = Math.max(1, Math.round(num(count, 1)));
+    var r = split(total, parseFloat(load.value));
+    var txt =
+      "Receita — " + qty + " vela(s), carga " + fmt(parseFloat(load.value)).replace(",0", "") + "%\n" +
+      "Cera: " + fmt(r.wax * qty) + " g\n" +
+      "Essência: " + fmt(r.oil * qty) + " g\n" +
+      "Total: " + fmt(r.total * qty) + " g";
+
+    var done = function () {
+      copyBtn.textContent = "Receita copiada";
+      setTimeout(function () { copyBtn.textContent = "Copiar receita"; }, 1800);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () {
+        copyBtn.textContent = "Não deu para copiar";
+        setTimeout(function () { copyBtn.textContent = "Copiar receita"; }, 1800);
+      });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
